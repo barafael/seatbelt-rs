@@ -730,7 +730,20 @@ network_op!(network_outbound, NetworkOutbound, "network-outbound");
 signal_op!(signal, Signal, "signal");
 
 fn regex_str(r: &Regex) -> String {
-    r.as_str().replace('"', "\\\"")
+    let mut out = String::with_capacity(r.as_str().len());
+    let mut chars = r.as_str().chars();
+    while let Some(c) = chars.next() {
+        match c {
+            // Copy an escape whole, so that `\"` does not become `\\"`.
+            '\\' => {
+                out.push(c);
+                out.extend(chars.next());
+            }
+            '"' => out.push_str("\\\""),
+            _ => out.push(c),
+        }
+    }
+    out
 }
 
 /// Transport protocol for a network endpoint filter.
@@ -820,6 +833,25 @@ mod tests {
                 .to_sbpl(),
             &format!("{DENY_HEADER}(allow file-search (regex #\"^/tmp/[0-9]+$\"))\n")
         );
+    }
+
+    #[test]
+    fn regex_escapes_each_quote_once() {
+        for (pattern, literal) in [
+            (r#"^/a"b$"#, r#"^/a\"b$"#),
+            (r#"^/a\"b$"#, r#"^/a\"b$"#),
+            (r#"^/a\\"b$"#, r#"^/a\\\"b$"#),
+            (r"^/a\.b$", r"^/a\.b$"),
+        ] {
+            let policy = Sandbox::deny_by_default()
+                .allow()
+                .file_read()
+                .regex(Regex::new(pattern).unwrap());
+            assert_eq!(
+                policy.to_sbpl(),
+                format!("{DENY_HEADER}(allow file-read* (regex #\"{literal}\"))\n")
+            );
+        }
     }
 
     #[test]
