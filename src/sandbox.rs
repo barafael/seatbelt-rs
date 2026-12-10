@@ -2,7 +2,9 @@ use std::{fmt::Write, marker::PhantomData, path::Path};
 
 use regex::Regex;
 
-use crate::{Error, ffi, str_ext::StrExt};
+use sbpl::ops::quote;
+
+use crate::{Error, ffi};
 
 /// A sandbox policy built as SBPL (Sandbox Profile Language) source.
 ///
@@ -106,10 +108,10 @@ macro_rules! file_op {
             pub fn literal(mut self, path: impl AsRef<Path>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (literal \"{}\"))",
+                    "({} {} (literal {}))",
                     A::sbpl(),
                     $sbpl,
-                    path.as_ref().to_string_lossy().escape()
+                    quote(&path.as_ref().to_string_lossy())
                 )
                 .unwrap();
                 Sandbox {
@@ -122,10 +124,10 @@ macro_rules! file_op {
             pub fn prefix(mut self, path: impl AsRef<Path>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (prefix \"{}\"))",
+                    "({} {} (prefix {}))",
                     A::sbpl(),
                     $sbpl,
-                    path.as_ref().to_string_lossy().escape()
+                    quote(&path.as_ref().to_string_lossy())
                 )
                 .unwrap();
                 Sandbox {
@@ -138,10 +140,10 @@ macro_rules! file_op {
             pub fn subpath(mut self, path: impl AsRef<Path>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (subpath \"{}\"))",
+                    "({} {} (subpath {}))",
                     A::sbpl(),
                     $sbpl,
-                    path.as_ref().to_string_lossy().escape()
+                    quote(&path.as_ref().to_string_lossy())
                 )
                 .unwrap();
                 Sandbox {
@@ -154,7 +156,7 @@ macro_rules! file_op {
             pub fn regex(mut self, regex: Regex) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (regex #\"{}\"))",
+                    "({} {} (regex {}))",
                     A::sbpl(),
                     $sbpl,
                     regex_str(&regex)
@@ -198,10 +200,10 @@ macro_rules! mach_op {
             pub fn global_name(mut self, name: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (global-name \"{}\"))",
+                    "({} {} (global-name {}))",
                     A::sbpl(),
                     $sbpl,
-                    name.as_ref().escape()
+                    quote(name.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -214,10 +216,10 @@ macro_rules! mach_op {
             pub fn local_name(mut self, name: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (local-name \"{}\"))",
+                    "({} {} (local-name {}))",
                     A::sbpl(),
                     $sbpl,
-                    name.as_ref().escape()
+                    quote(name.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -230,7 +232,7 @@ macro_rules! mach_op {
             pub fn global_name_regex(mut self, regex: Regex) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (global-name-regex #\"{}\"))",
+                    "({} {} (global-name-regex {}))",
                     A::sbpl(),
                     $sbpl,
                     regex_str(&regex)
@@ -246,7 +248,7 @@ macro_rules! mach_op {
             pub fn local_name_regex(mut self, regex: Regex) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (local-name-regex #\"{}\"))",
+                    "({} {} (local-name-regex {}))",
                     A::sbpl(),
                     $sbpl,
                     regex_str(&regex)
@@ -290,10 +292,10 @@ macro_rules! ipc_op {
             pub fn name(mut self, name: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (ipc-posix-name \"{}\"))",
+                    "({} {} (ipc-posix-name {}))",
                     A::sbpl(),
                     $sbpl,
-                    name.as_ref().escape()
+                    quote(name.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -306,7 +308,7 @@ macro_rules! ipc_op {
             pub fn regex(mut self, regex: Regex) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (ipc-posix-name-regex #\"{}\"))",
+                    "({} {} (ipc-posix-name-regex {}))",
                     A::sbpl(),
                     $sbpl,
                     regex_str(&regex)
@@ -350,10 +352,10 @@ macro_rules! sysctl_op {
             pub fn name(mut self, name: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (sysctl-name \"{}\"))",
+                    "({} {} (sysctl-name {}))",
                     A::sbpl(),
                     $sbpl,
-                    name.as_ref().escape()
+                    quote(name.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -366,7 +368,7 @@ macro_rules! sysctl_op {
             pub fn regex(mut self, regex: Regex) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (sysctl-name-regex #\"{}\"))",
+                    "({} {} (sysctl-name-regex {}))",
                     A::sbpl(),
                     $sbpl,
                     regex_str(&regex)
@@ -410,10 +412,10 @@ macro_rules! iokit_op {
             pub fn user_client_class(mut self, class: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (iokit-user-client-class \"{}\"))",
+                    "({} {} (iokit-user-client-class {}))",
                     A::sbpl(),
                     $sbpl,
-                    class.as_ref().escape()
+                    quote(class.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -426,7 +428,7 @@ macro_rules! iokit_op {
             pub fn user_client_class_regex(mut self, regex: Regex) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (iokit-user-client-class-regex #\"{}\"))",
+                    "({} {} (iokit-user-client-class-regex {}))",
                     A::sbpl(),
                     $sbpl,
                     regex_str(&regex)
@@ -442,10 +444,10 @@ macro_rules! iokit_op {
             pub fn property(mut self, prop: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (iokit-property \"{}\"))",
+                    "({} {} (iokit-property {}))",
                     A::sbpl(),
                     $sbpl,
-                    prop.as_ref().escape()
+                    quote(prop.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -458,7 +460,7 @@ macro_rules! iokit_op {
             pub fn property_regex(mut self, regex: Regex) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (iokit-property-regex #\"{}\"))",
+                    "({} {} (iokit-property-regex {}))",
                     A::sbpl(),
                     $sbpl,
                     regex_str(&regex)
@@ -502,11 +504,11 @@ macro_rules! network_op {
             pub fn local(mut self, proto: Proto, address: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (local {} \"{}\"))",
+                    "({} {} (local {} {}))",
                     A::sbpl(),
                     $sbpl,
                     proto.sbpl(),
-                    address.as_ref().escape()
+                    quote(address.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -519,11 +521,11 @@ macro_rules! network_op {
             pub fn remote(mut self, proto: Proto, address: impl AsRef<str>) -> Sandbox<(), ()> {
                 writeln!(
                     self.inner,
-                    "({} {} (remote {} \"{}\"))",
+                    "({} {} (remote {} {}))",
                     A::sbpl(),
                     $sbpl,
                     proto.sbpl(),
-                    address.as_ref().escape()
+                    quote(address.as_ref())
                 )
                 .unwrap();
                 Sandbox {
@@ -729,8 +731,26 @@ network_op!(network_outbound, NetworkOutbound, "network-outbound");
 // ── signal ──
 signal_op!(signal, Signal, "signal");
 
+/// Write `r` as an SBPL `#"…"` literal.
+///
+/// Backslash pairs are regex syntax and are copied unchanged; only a bare `"`
+/// is escaped. This is not [`sbpl::ops::quote_regex`], which doubles every
+/// backslash: `#"…"` literals in existing profiles write `\.`, not `\\.`.
 fn regex_str(r: &Regex) -> String {
-    r.as_str().replace('"', "\\\"")
+    let mut out = String::from("#\"");
+    let mut chars = r.as_str().chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => {
+                out.push(c);
+                out.extend(chars.next());
+            }
+            '"' => out.push_str("\\\""),
+            _ => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// Transport protocol for a network endpoint filter.

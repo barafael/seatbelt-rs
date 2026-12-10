@@ -11,4 +11,5 @@ categories = ["os::macos-apis", "api-bindings"]
 
 [dependencies]
 regex = "1.12.4"
+sbpl = "0.1.0"
 thiserror = "2.0.18"
